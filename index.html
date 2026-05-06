@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis IPS Kelas 8 - Bab 4</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --primary-blue: #0d6efd;
+            --dark-btn: #212529; /* Warna latar tombol berbeda dengan font */
+            --font-light: #ffffff; /* Warna font kontras */
+            --success: #198754;
+            --danger: #dc3545;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #quiz-app {
+            background: #ffffff;
+            width: 90%;
+            max-width: 650px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .hidden { display: none; }
+
+        #timer-box {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--danger);
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            background-color: var(--dark-btn);
+            color: var(--font-light);
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+            text-align: left;
+        }
+
+        .opt-btn:hover:not([disabled]) {
+            background-color: #343a40;
+            transform: translateY(-2px);
+        }
+
+        .correct { background-color: var(--success) !important; color: white !important; }
+        .wrong { background-color: var(--danger) !important; color: white !important; }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .btn-start {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #review-section {
+            margin-top: 30px;
+            text-align: left;
+            max-height: 350px;
+            overflow-y: auto;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+        .review-card { padding: 10px; border-bottom: 1px solid #eee; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-app">
+    <h1>Bab 4 213-216</h1>
+    <p id="sub-title">Materi: Keberagaman Sosial Budaya</p>
+
+    <div id="start-screen">
+        <p>Halo Siswa! Silakan masukkan nama lengkapmu:</p>
+        <input type="text" id="student-name" placeholder="Nama Lengkap Siswa...">
+        <br>
+        <button class="btn-start" onclick="startTest()">Mulai Tes</button>
+    </div>
+
+    <div id="test-screen" class="hidden">
+        <div id="timer-box">30</div>
+        <p id="q-counter">Soal 1 / 20</p>
+        <div class="question-text" id="q-body"></div>
+        <div class="options-container" id="opt-body"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Laporan Hasil Tes</h2>
+        <p>Nama Siswa: <strong id="res-name"></strong></p>
+        <h1 id="res-score" style="font-size: 3rem; color: var(--primary-blue);">0</h1>
+        <div id="review-section"></div>
+        <button class="btn-start" onclick="location.reload()" style="margin-top: 20px;">Ulangi Tes</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Istilah sosial budaya mengacu pada kesamaan tradisi, pola, dan kepercayaan dalam suatu...", a: "Kelompok sosial", o: ["Kelompok sosial", "Sistem politik", "Struktur ekonomi", "Batas negara"] },
+        { q: "Kata 'buddayah' yang merupakan asal kata kebudayaan berasal dari bahasa...", a: "Sanskerta", o: ["Sanskerta", "Arab", "Latin", "Melayu Kuno"] },
+        { q: "Secara harfiah, 'buddhi' memiliki arti...", a: "Budi atau akal", o: ["Budi atau akal", "Karya manusia", "Adat istiadat", "Warisan leluhur"] },
+        { q: "Siapa tokoh yang mendefinisikan kebudayaan sebagai keseluruhan yang kompleks termasuk hukum dan moral?", a: "Edward B. Taylor", o: ["Edward B. Taylor", "Koentjaraningrat", "Elsworth Huntington", "Clyde Kluckhohn"] },
+        { q: "Menurut Koentjaraningrat, kebudayaan dijadikan milik manusia dengan cara...", a: "Belajar", o: ["Belajar", "Bawaan lahir", "Isolasi", "Insting"] },
+        { q: "Mengapa masyarakat Indonesia disebut sebagai masyarakat multikultural?", a: "Memiliki keberagaman budaya yang tinggi", o: ["Memiliki keberagaman budaya yang tinggi", "Hanya memiliki satu suku bangsa", "Memiliki satu bahasa daerah saja", "Terletak di satu pulau besar"] },
+        { q: "Pemisahan populasi oleh penghalang alam seperti laut disebut...", a: "Isolasi geografis", o: ["Isolasi geografis", "Letak astronomis", "Iklim", "Akulturasi"] },
+        { q: "Sikap meremehkan kebudayaan lain disebut dengan istilah...", a: "Etnosentrisme", o: ["Etnosentrisme", "Multikulturalisme", "Akulturasi", "Asimilasi"] },
+        { q: "Berapa kurun waktu yang digunakan untuk menentukan keadaan rata-rata iklim?", a: "25-30 tahun", o: ["25-30 tahun", "5-10 tahun", "100 tahun", "1 tahun"] },
+        { q: "Keadaan rata-rata radiasi matahari dan suhu udara termasuk dalam unsur...", a: "Iklim", o: ["Iklim", "Isolasi geografis", "Budaya lokal", "Etnosentrisme"] },
+        { q: "Tokoh yang berpendapat bahwa iklim menentukan perkembangan kebudayaan adalah...", a: "Elsworth Huntington", o: ["Elsworth Huntington", "Koentjaraningrat", "Ralph Linton", "Edward B. Taylor"] },
+        { q: "Para pedagang Hindu-Buddha dari India dan Tiongkok mulai berdatangan sejak tahun...", a: "400 Sebelum Masehi", o: ["400 Sebelum Masehi", "1300 Masehi", "1600 Masehi", "400 Masehi"] },
+        { q: "Islam mulai masuk ke Indonesia melalui pedagang Gujarat pada abad ke-...", a: "13", o: ["13", "7", "16", "10"] },
+        { q: "Pedagang dari Spanyol dan Portugis mulai masuk ke Indonesia sekitar abad ke-...", a: "16", o: ["16", "13", "4", "20"] },
+        { q: "Proses perpaduan budaya asing dan lokal tanpa menghilangkan ciri asli disebut...", a: "Akulturasi", o: ["Akulturasi", "Etnosentrisme", "Isolasi", "Tipologi"] },
+        { q: "Musik keroncong merupakan hasil akulturasi Indonesia dengan budaya...", a: "Portugis", o: ["Portugis", "Belanda", "India", "Tiongkok"] },
+        { q: "Candi Borobudur mencerminkan akulturasi Indonesia dengan kebudayaan...", a: "India", o: ["India", "Arab", "Spanyol", "Inggris"] },
+        { q: "Menurut Clyde Kluckhohn, ada berapa unsur universal dalam kebudayaan?", a: "Tujuh", o: ["Tujuh", "Lima", "Tiga", "Sepuluh"] },
+        { q: "Sistem mata pencarian hidup dan sistem religi termasuk dalam...", a: "Unsur kebudayaan universal", o: ["Unsur kebudayaan universal", "Isolasi geografis", "Kondisi geologis", "Faktor iklim"] },
+        { q: "Rumpun bahasa yang mencakup sekitar 66% bahasa daerah di Indonesia adalah...", a: "Austronesia", o: ["Austronesia", "Papua", "Sanskerta", "Melayu Kuno"] }
+    ];
+
+    let currentQIdx = 0;
+    let correctCount = 0;
+    let timer;
+    let timeLeft = 30;
+    let testData = [];
+    let studentReview = [];
+
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startTest() {
+        const name = document.getElementById('student-name').value;
+        if (!name) return alert("Harap isi nama lengkap!");
+        
+        document.getElementById('res-name').innerText = name;
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('test-screen').classList.remove('hidden');
+        
+        testData = shuffle([...questions]).map(item => {
+            return { ...item, o: shuffle([...item.o]) };
+        });
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentQIdx >= 20) return showSummary();
+        
+        resetClock();
+        const data = testData[currentQIdx];
+        document.getElementById('q-counter').innerText = `Soal ${currentQIdx + 1} / 20`;
+        document.getElementById('q-body').innerText = data.q;
+        
+        const optBox = document.getElementById('opt-body');
+        optBox.innerHTML = "";
+        
+        data.o.forEach(text => {
+            const btn = document.createElement('button');
+            btn.innerText = text;
+            btn.className = "opt-btn";
+            btn.onclick = () => handleAnswer(text, data.a, btn);
+            optBox.appendChild(btn);
+        });
+
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer-box').innerText = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                handleAnswer(null, data.a, null);
+            }
+        }, 1000);
+    }
+
+    function resetClock() {
+        clearInterval(timer);
+        timeLeft = 30;
+        document.getElementById('timer-box').innerText = timeLeft;
+    }
+
+    function handleAnswer(selected, correct, btn) {
+        clearInterval(timer);
+        const btns = document.querySelectorAll('.opt-btn');
+        btns.forEach(b => b.disabled = true);
+
+        if (selected === correct) {
+            correctCount++;
+            btn.classList.add('correct');
+        } else {
+            if (btn) btn.classList.add('wrong');
+            btns.forEach(b => {
+                if (b.innerText === correct) b.classList.add('correct');
+            });
+        }
+
+        studentReview.push({ 
+            q: testData[currentQIdx].q, 
+            ans: selected || "Waktu Habis", 
+            key: correct 
+        });
+
+        setTimeout(() => {
+            currentQIdx++;
+            showQuestion();
+        }, 2000);
+    }
+
+    function showSummary() {
+        document.getElementById('test-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        const finalScore = (correctCount / 20) * 100;
+        document.getElementById('res-score').innerText = finalScore;
+
+        const revArea = document.getElementById('review-section');
+        revArea.innerHTML = "<h3>Review Soal:</h3>";
+        studentReview.forEach((item, i) => {
+            const color = item.ans === item.key ? 'green' : 'red';
+            revArea.innerHTML += `
+                <div class="review-card">
+                    <strong>${i+1}. ${item.q}</strong><br>
+                    Jawabanmu: <span style="color:${color}">${item.ans}</span><br>
+                    Kunci Jawaban: <span style="color:green">${item.key}</span>
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
